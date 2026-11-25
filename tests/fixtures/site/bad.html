@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home</title>
+<link rel="canonical" href="/other-page/">
+<script type="application/ld+json">{ "@type": "Organization", broken json }</script>
+<style>
+body{font-family:Arial;margin:0}
+header{display:flex;justify-content:space-between;padding:10px;background:#eee}
+nav a{margin:0 8px}
+#burger{display:none}
+@media(max-width:800px){nav#main{display:none} nav#main.open{display:block} #burger{display:block}}
+.wide{width:600px;background:#fcc;height:40px}
+@media(min-width:700px){.wide{width:100%}}
+.ov{position:relative;height:60px}
+.ov h2{position:absolute;top:0;left:0;margin:0}
+.ov p{position:absolute;top:4px;left:10px;margin:0;font-size:20px}
+.cover{position:relative;height:50px}
+.cover button{position:absolute;top:0;left:0}
+.cover div{position:absolute;top:0;left:0;width:200px;height:40px;background:#9cf}
+.bar{position:fixed;bottom:0;left:0;right:0;height:50px;background:#333;color:#fff}
+.tiny{font-size:9px}
+.low{color:#bbb;background:#fff}
+.btn{display:inline-block;padding:8px 14px;background:#06c;color:#fff}
+.big{font-size:30px;font-weight:bold}
+</style></head><body>
+<header><a href="/bad.html"><img src="/img/logo.png" alt="" width="40" height="40"> Home</a>
+<button id="burger" aria-controls="main" aria-expanded="false" onclick="document.getElementById('main').classList.toggle('open')">Menu</button>
+<nav id="main"><a href="/bad.html">Home</a><a href="/good.html">About</a><a href="/missing-page/">Services</a></nav></header>
+<h1>Welcome</h1>
+<h1 style="display:none">Hidden duplicate heading</h1>
+<div class="big">Our Services Overview</div>
+<p>Our experiance with Zomato helps you recieve better results. Lorem ipsum dolor sit amet.</p>
+<img src="/img/team.jpg" width="200">
+<img src="/img/IMG_1234.jpg" alt="IMG_1234.jpg" width="200" height="150">
+<img src="/img/hero.jpg" alt="" width="200">
+<img src="/nope.png" alt="broken one" width="50" height="50">
+<a href="/good.html"><img src="/img/icon.png" alt=""></a>
+<div class="wide">wide box</div>
+<div class="ov"><h2>Overlapping Heading</h2><p>Paragraph text sits on heading</p></div>
+<h4>Skipped level heading</h4>
+<div class="cover"><button>Hidden CTA</button><div></div></div>
+<p class="tiny">Tiny legal text here</p>
+<p class="low">This low contrast paragraph is hard to read for many visitors.</p>
+<a class="btn" href="/good.html">Click here</a>
+<a class="btn" href="#">Read More</a>
+<form action="http://127.0.0.1:4599/contact" method="post"><input name="name" placeholder="Name"><input name="email" type="email" required placeholder="Email"><button type="submit">Send</button></form>
+<a href="https://external.invalid/page">External partner</a>
+<section style="height:1200px"><h2>Services</h2><p>Lots of content about our services.</p></section>
+<footer style="height:30px"><a href="/good.html">Footer About</a></footer>
+<div class="bar">Fixed bar</div>
+<script>console.error("Uncaught demo error from fixture")</script>
+</body></html>

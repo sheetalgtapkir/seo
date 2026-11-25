@@ -1,0 +1,53 @@
+{
+  "name": "ai-website-qa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "setup:browser": "playwright-core install chromium",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/url-security.test.ts tests/ssrf-fetch.test.ts tests/spelling.test.ts tests/scoring.test.ts tests/php.test.ts tests/site-urls.test.ts tests/site-discover.test.ts tests/site-runner.test.ts tests/site-ssrf.test.ts tests/site-fast.test.ts tests/site-concurrency.test.ts tests/site-page-report.test.ts tests/client-report.test.ts",
+    "test:e2e": "node tests/e2e/ui-flow.mjs",
+    "test:e2e:site": "node tests/e2e/site-flow.mjs",
+    "test:e2e:fresh": "node tests/e2e/fresh-session.mjs",
+    "test:e2e:nav": "node tests/e2e/report-navigation.mjs",
+    "fixture": "node tests/fixtures/server.mjs 4599",
+    "audit": "tsx scripts/run-audit.ts"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.0",
+    "cheerio": "^1.2.0",
+    "dictionary-en": "^4.0.0",
+    "dictionary-en-gb": "^3.0.0",
+    "docx": "^9.11.0",
+    "lighthouse": "^12.8.2",
+    "next": "15.5.27",
+    "nspell": "^2.1.5",
+    "playwright-core": "^1.56.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "undici": "^7.30.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/nspell": "^2.1.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.27",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=20.18.1"
+  }
+}

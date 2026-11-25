@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Work – Demo Interior Studio Gallery and Enquiries</title>
+<meta name="description" content="Fixture page for UI/UX requirement checks: form button alignment and image size consistency.">
+<style>
+body{margin:0;font-family:Arial;font-size:16px;color:#222}main{max-width:900px;margin:auto;padding:16px}
+.card{background:#f1f5f8;border-radius:12px;padding:20px;margin:24px auto;max-width:420px}
+.card h2{text-align:center;margin:0 0 12px}.card input,.card textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px;border:1px solid #ccc}
+.card button{padding:12px 24px;background:#ef7e27;color:#fff;border:0;font-weight:bold}
+.left button{display:block;margin:0}.center p{text-align:center}
+.inline{display:flex;gap:8px;max-width:420px;margin:24px auto}.inline input{flex:1;padding:10px}.inline button{padding:10px 16px}
+.gallery,.grid{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.gallery figure,.grid figure{margin:0}
+.gallery img{width:200px;height:150px;display:block}.gallery figure.big img{width:260px;height:200px}
+.grid img{width:180px;height:120px;display:block}
+</style></head>
+<body><main><h1>Our Work, Our Pride</h1>
+<form class="card left" action="/enquiry" method="post"><h2>Enquire Now</h2>
+<input name="name" placeholder="*Your Name"><input name="email" type="email" placeholder="*Email Address"><textarea name="msg" placeholder="Your Requirements"></textarea>
+<button type="submit">Send Message</button></form>
+<form class="card center" action="/quote" method="post"><h2>Get a Free Quote</h2>
+<input name="name" placeholder="*Your Name"><input name="phone" placeholder="*Phone">
+<p><button type="submit">Enquire Now</button></p></form>
+<form class="inline" action="/newsletter" method="post"><input name="email" type="email" placeholder="Your email"><button type="submit">Subscribe</button></form>
+<h2>Gallery</h2>
+<div class="gallery">
+<figure class="item"><img src="/img/team.jpg" alt="Living room"></figure>
+<figure class="item"><img src="/img/hero.jpg" alt="Kitchen"></figure>
+<figure class="item big"><img src="/img/IMG_1234.jpg" alt="Bedroom"></figure>
+<figure class="item"><img src="/img/logo.png" alt="Office"></figure>
+</div>
+<h2>Materials</h2>
+<div class="grid">
+<figure class="tile"><img src="/img/team.jpg?m=1" alt="Oak"></figure>
+<figure class="tile"><img src="/img/hero.jpg?m=2" alt="Walnut"></figure>
+<figure class="tile"><img src="/img/IMG_1234.jpg?m=3" alt="Marble"></figure>
+</div>
+</main></body></html>
