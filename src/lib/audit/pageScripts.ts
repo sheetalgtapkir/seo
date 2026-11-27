@@ -600,6 +600,14 @@ if (isTop || isBottom) document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li').forEa
 return out;
 `);
 
+/** The first visible link to args.url (fragment ignored): its document rect, text and place on the page; null if none is visible. */
+export const LINK_RECT = fn(String.raw`
+const key = (h) => { try { const u = new URL(h, location.href); u.hash = ''; return u.href; } catch { return ''; } };
+const a = Array.from(document.querySelectorAll('a[href]')).find(x => key(x.href) === args.url && __vis(x));
+if (!a) return null;
+return { rect: __drect(a.getBoundingClientRect()), text: __txt(a, 80), section: __section(a) };
+`);
+
 export const OVERLAY_ADD = String.raw`(rects) => {
   const W = document.documentElement.scrollWidth;
   for (const r of rects) {

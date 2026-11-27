@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Check Fixture | Broken internal link test page</title>
+<meta name="description" content="A test page with working, broken, external, failing and slow links, used to check broken internal link detection.">
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; }
+  header, main, footer { padding: 24px; }
+  main { min-height: 900px; }
+  footer { background: #f2f2f2; }
+  footer a { margin-right: 16px; }
+</style>
+</head>
+<body>
+<header><nav><a href="/links.html">Home</a> <a href="/good.html">About Us</a></nav></header>
+<main>
+  <h1>Link Check Fixture</h1>
+  <p>Read more <a href="/good.html#team">about our team</a> or visit our <a href="https://external.invalid/missing">partner website</a>.</p>
+  <p>Large downloads are on the <a href="/hang">archive page</a>. Account holders can open the <a href="/forbidden">members area</a>.</p>
+  <p>Check the <a href="/error">service status</a> page.</p>
+</main>
+<footer>
+  <a href="/good.html">Contact</a>
+  <a href="/sitemap-missing">Sitemap</a>
+  <a href="/sitemap-missing#top">Site map</a>
+</footer>
+</body>
+</html>

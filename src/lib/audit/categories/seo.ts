@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import { fail, makeCategory, notTested, pass, trunc, warn } from "../common";
 import type { Raw } from "../collect";
+import { linkPlace } from "../links";
 import type { Category, Check } from "../types";
 
 export interface SourceMeta {
@@ -77,8 +78,8 @@ const norm = (u: string) => {
 
 /**
  * SEO checks, limited to the requested list: Meta Title, Meta Description, Canonical URL, Indexability,
- * and Structured Data. (Image alt tags are tested in the Image Alt Tags section; broken links
- * and HTTPS in Technical Checks.)
+ * Structured Data, and broken internal links (confirmed HTTP 404, found during the desktop browser visit).
+ * (Image alt tags are tested in the Image Alt Tags section.)
  */
 export function seoCategory(raw: Raw, meta: SourceMeta): Category {
   const checks: Check[] = [];
@@ -134,6 +135,28 @@ export function seoCategory(raw: Raw, meta: SourceMeta): Category {
     if (bad.length) checks.push(fail("Structured data", "Medium", "Some information for Google on this page is broken and will be ignored.", "source", { evidence: `${bad.length} invalid JSON-LD block(s):\n${bad.map((b) => b.error).join("\n")}`, recommendation: "Fix the broken structured data." }));
     if (types.length || meta.microdata || meta.rdfa) checks.push(pass("Structured data present", `Found: ${[types.length ? `JSON-LD (${[...new Set(types)].join(", ")})` : "", meta.microdata ? `${meta.microdata} microdata itemscope(s)` : "", meta.rdfa ? "RDFa" : ""].filter(Boolean).join("; ")}.`, "source"));
     else checks.push(warn("Structured data present", "Low", "The page has no structured data to help Google understand it.", "source", { evidence: "No JSON-LD, microdata or RDFa found in the page HTML.", recommendation: "Add structured data for this page." }));
+  }
+  // ---- broken internal links: only destinations confirmed to answer HTTP 404 (one issue per broken URL)
+  const seen = new Set<string>();
+  for (const b of raw.brokenLinks || []) {
+    const name = b.text ? `"${trunc(b.text, 60)}"` : "with no link text";
+    const label = b.text ? `the ${trunc(b.text, 60)} link` : "this link";
+    // one check per broken URL; its path keeps check names unique on the page
+    let where = b.url;
+    try { const u = new URL(b.url); where = trunc(decodeURIComponent(u.pathname) + u.search, 80); } catch { /* keep the URL */ }
+    let checkName = `Broken internal link (${where})`;
+    for (let n = 2; seen.has(checkName); n++) checkName = `Broken internal link (${where}) #${n}`;
+    seen.add(checkName);
+    checks.push(fail(checkName, "Medium", `${linkPlace(b.section)} ${name} returns a 404 error; the linked page could not be found.`, "network", {
+      actual: "HTTP 404", evidence: [
+        `Broken URL: ${b.url} (HTTP 404 Not Found)`,
+        `Link text: ${b.text ? `"${b.text}"` : "(none)"}`,
+        b.section ? `Where on the page: ${b.section}` : "",
+        b.screenshot ? `Screen size: ${b.viewport}` : "No screenshot was captured: the link is not visible on the desktop page.",
+      ].filter(Boolean).join("\n"),
+      recommendation: `Fix ${label} by updating its URL to the correct working page or restoring the missing page.`,
+      screenshots: b.screenshot ? [b.screenshot] : undefined,
+    }));
   }
   return makeCategory("seo", checks);
 }

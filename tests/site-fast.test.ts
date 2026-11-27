@@ -70,8 +70,8 @@ describe("Fast Website Scan: HTTP + HTML parsing, no browser", () => {
   it("reports real findings with evidence from the HTML source", async () => {
     const r = await fast.runFastAudit(`${BASE}/bad.html`, { ctx: ctx() });
     expect(check(r, "images", "Images with missing alt attribute")).toMatchObject({ status: "FAIL", basis: "source", evidence: expect.stringContaining("/img/team.jpg") });
-    // only the requested checks: H1 present/missing and image alt present/missing (no H1 count, alt quality or heading hierarchy)
-    expect(r.categories.find((c) => c.id === "h1")!.checks.map((k) => [k.name, k.status, k.finding])).toEqual([["H1 exists", "PASS", "H1 tag is present."]]);
+    // only the requested checks: H1 (bad.html has two H1 tags) and image alt present/missing (no alt quality or heading hierarchy)
+    expect(r.categories.find((c) => c.id === "h1")!.checks.map((k) => [k.name, k.status, k.finding])).toEqual([["H1 exists", "FAIL", "2 H1 tags found on the page."]]);
     expect(r.categories.find((c) => c.id === "images")!.checks.map((k) => k.name)).toEqual(["Images with missing alt attribute"]);
     expect(check(r, "seo", "Canonical points to this URL")).toMatchObject({ status: "WARNING", evidence: expect.stringContaining("/other-page/") });
     expect(check(r, "seo", "Meta description exists").status).toBe("FAIL");

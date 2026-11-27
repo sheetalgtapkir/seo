@@ -9,6 +9,13 @@ const num = (v: string | undefined, d: number) => {
 export const config = {
   chromiumPath: process.env.CHROMIUM_EXECUTABLE_PATH || "",
   chromiumSandbox: process.env.CHROMIUM_SANDBOX === "true",
+  /**
+   * Remote browser (Browserless). When BROWSERLESS_TOKEN is set, browser tests connect to Browserless over CDP instead
+   * of launching a local Chromium. The token is a secret: it is used only here on the server, never logged or returned.
+   */
+  browserlessToken: (process.env.BROWSERLESS_TOKEN || "").trim(),
+  browserlessUrl: (process.env.BROWSERLESS_URL || "").trim() || "wss://production-sfo.browserless.io",
+  browserlessConnectTimeoutMs: num(process.env.BROWSERLESS_CONNECT_TIMEOUT_SECONDS, 30) * 1000,
   maxConcurrentAudits: num(process.env.MAX_CONCURRENT_AUDITS, 1),
   fetchTimeoutMs: num(process.env.FETCH_TIMEOUT_MS, 20000),
   /**

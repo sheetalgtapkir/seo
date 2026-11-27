@@ -82,7 +82,7 @@ const KEYS: Partial<Record<CategoryId, { check: string; from: (string | RegExp)[
     { check: "Structured Data", from: ["Structured data present", "Structured data"] },
   ],
   h1: [
-    { check: "H1 Tag", from: ["H1 exists"], solution: "Add one main heading to the page." },
+    { check: "H1 Tag", from: ["H1 exists"] },
   ],
   images: [
     { check: "Image Alt Tags", from: ["Images with missing alt attribute"], solution: "Add a short description (alt text) to these images." },

@@ -107,6 +107,7 @@ export async function runAudit(url: string, jobDir: string, progress: Progress, 
         if (raw.guard.privateResponses.length) {
           raw.domError = "The page loaded content from a private network address; browser results were discarded for security.";
           raw.dom = undefined;
+          raw.brokenLinks = undefined;
           desktop = { ...desktop, rendered: false, issues: [], error: raw.domError };
         }
         // Each screen size is its own visit: a desktop render that only loaded too slowly does not stop the others.

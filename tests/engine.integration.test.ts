@@ -35,8 +35,8 @@ describe("audit engine", () => {
     expect(r.spellingRows.map((s) => s.incorrect)).toEqual(expect.arrayContaining(["experiance", "recieve"]));
     expect(find(/^Horizontal overflow — Mobile 375/)[0].status).toBe("FAIL");
     expect(find(/^Overlapping text — Desktop/)[0].screenshots?.length).toBe(1);
-    // H1 and image alt are single present/missing checks; checks outside the requested scope are never generated
-    expect(r.categories.find((c) => c.id === "h1")!.checks.map((c) => [c.name, c.status])).toEqual([["H1 exists", "PASS"]]);
+    // bad.html has two H1 tags (one hidden) → H1 fails; checks outside the requested scope are never generated
+    expect(r.categories.find((c) => c.id === "h1")!.checks.map((c) => [c.name, c.status])).toEqual([["H1 exists", "FAIL"]]);
     expect(r.categories.find((c) => c.id === "images")!.checks.map((c) => c.name)).toEqual(["Images with missing alt attribute"]);
     expect(r.imageRows.every((x) => x.alt === "(missing)")).toBe(true);
     expect(r.imageCount).toBeGreaterThan(r.imageRows.length);

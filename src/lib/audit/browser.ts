@@ -21,13 +21,58 @@ export function resolveChromiumPath(): string | undefined {
   return undefined;
 }
 
+/** Removes the Browserless token (and any `token=` query value) from a message before it is logged or reported. */
+export function redactSecrets(message: string): string {
+  let m = message.replace(/([?&]token=)[^&\s"'`]+/gi, "$1[redacted]");
+  if (config.browserlessToken) m = m.split(config.browserlessToken).join("[redacted]");
+  return m;
+}
+
+/** Browserless WebSocket endpoint for Playwright's CDP connection; the token is passed as the `token` query parameter. */
+export function browserlessEndpoint(): string {
+  const u = new URL(config.browserlessUrl);
+  u.searchParams.set("token", config.browserlessToken);
+  return u.toString();
+}
+
+/**
+ * Connects to a remote Chromium on Browserless over CDP. CDP is used (not chromium.connect) because it does not require
+ * the Browserless Playwright server to match this project's playwright-core version; routing, the SSRF guard,
+ * screenshots and contexts all run through the local Playwright client exactly as with a local browser.
+ */
+async function connectBrowserless(): Promise<Browser> {
+  const browser = await chromium.connectOverCDP(browserlessEndpoint(), { timeout: config.browserlessConnectTimeoutMs });
+  console.log(`[audit] Connected to Browserless (${new URL(config.browserlessUrl).host}), Chromium ${browser.version()}`);
+  return browser;
+}
+
+/**
+ * Returns a browser for the audit. With BROWSERLESS_TOKEN set (e.g. on Vercel), connects to Browserless; if that fails,
+ * a local Chromium is tried before giving up. Without the token, Chromium is launched locally (local development).
+ */
+export async function launchBrowser(): Promise<Browser> {
+  if (!config.browserlessToken) return launchLocalBrowser();
+  let remoteError: string;
+  try {
+    return await connectBrowserless();
+  } catch (e) {
+    remoteError = redactSecrets((e as Error)?.message || String(e)).split("\n")[0].slice(0, 200);
+    console.error("[audit] Browserless connection failed:", remoteError);
+  }
+  try {
+    return await launchLocalBrowser();
+  } catch {
+    throw new Error(`Could not connect to the remote browser service (Browserless): ${remoteError}`);
+  }
+}
+
 /**
  * Starts headless Chromium. Order: CHROMIUM_EXECUTABLE_PATH / the Chromium build bundled for playwright-core, then a
  * Chromium-based browser installed on the machine (Google Chrome, Microsoft Edge). Without the fallback, a missing or
  * outdated bundled build (e.g. after a playwright-core upgrade without `npm run setup:browser`) silently turned every
  * browser test — Page Speed, UI/UX, Mobile, Tablet, Desktop — into NOT TESTED.
  */
-export async function launchBrowser(): Promise<Browser> {
+async function launchLocalBrowser(): Promise<Browser> {
   const opts = {
     headless: true,
     chromiumSandbox: config.chromiumSandbox,

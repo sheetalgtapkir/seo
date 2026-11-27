@@ -5,6 +5,7 @@ import { BlockedTargetError } from "../security/url";
 import { captureIssue, gotoAndSettle, guardedContext, NavigationError, run, type GuardLog, type Rect } from "./browser";
 import * as S from "./pageScripts";
 import { trunc } from "./common";
+import { find404s, internalLinkTargets, linkPlace, type BrokenLink } from "./links";
 import type { Progress, Screenshot, Severity } from "./types";
 
 // ------------------------------------------------------------------ types
@@ -106,6 +107,8 @@ export interface Raw {
   viewports: ViewportResult[];
   guard: GuardLog;
   screenshots: Screenshot[];
+  /** Internal links whose destination was confirmed to answer HTTP 404 (desktop visit; absent when not checked). */
+  brokenLinks?: BrokenLink[];
 }
 
 export const VIEWPORTS = [
@@ -346,6 +349,7 @@ export async function collectDesktop(raw: Raw, browser: Browser, url: string, pr
     result.keyVisible = (await run(page, S.KEY_ELEMENTS)) as Record<string, boolean>;
     result.docHeight = raw.dom?.docHeight;
     result.rendered = true;
+    await checkInternalLinks(raw, page, vp, progress);
   } catch (e) {
     result.error = trunc((e as Error).message, 250);
     // a failure after the navigation (e.g. in a page script) still means the page was reachable
@@ -356,6 +360,35 @@ export async function collectDesktop(raw: Raw, browser: Browser, url: string, pr
   }
   void pageHost;
   return result;
+}
+
+/**
+ * SEO: every internal link of the page (header, navigation, content, footer…) is requested; a destination that answers
+ * HTTP 404 twice is recorded with a screenshot of the link outlined in red. Never throws: links that could not be
+ * verified are simply not reported.
+ */
+async function checkInternalLinks(raw: Raw, page: Page, vp: (typeof VIEWPORTS)[number], progress: Progress) {
+  try {
+    const targets = internalLinkTargets(raw.dom?.links || [], raw.dom?.url || page.url());
+    if (!targets.length) { raw.brokenLinks = []; return; }
+    progress(`Checking ${targets.length} internal link(s) for broken pages (HTTP 404)…`);
+    const { broken, unverified } = await find404s(targets);
+    if (unverified) progress(`${unverified} internal link(s) could not be verified (timeout, network error or time limit) and are not reported.`);
+    await page.evaluate("window.scrollTo(0,0)").catch(() => {});
+    for (const b of broken) {
+      const at = (await run(page, S.LINK_RECT, { url: b.url }).catch(() => null)) as { rect: Rect; text: string; section: string } | null;
+      if (!at) continue;
+      b.text = at.text || b.text;
+      b.section = at.section || b.section;
+      const label = `${linkPlace(b.section)} ${b.text ? `"${b.text}"` : "(no link text)"}`;
+      b.screenshot = await shoot(raw, page, vp.name, vp.label, `${vp.label}: ${label} (outlined in red) links to ${b.url}, which returns HTTP 404.`, [at.rect]);
+      if (b.screenshot) b.viewport = vp.label;
+      await page.evaluate("window.scrollTo(0,0)").catch(() => {});
+    }
+    raw.brokenLinks = broken;
+  } catch {
+    /* the link check is optional; nothing is reported when it fails */
+  }
 }
 
 /**

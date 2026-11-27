@@ -47,6 +47,8 @@ ${ms("third") ? `<script async src="/slow/script.js?ms=${ms("third")}&third=1"><
       return setTimeout(() => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(html); }, ms("html"));
     }
     if (p === "/redirect") { res.writeHead(301, { Location: "/good.html" }); return res.end(); }
+    // answers only after 25 s (longer than the link check waits) and then with 404: a timeout is never reported as a 404
+    if (p === "/hang") { setTimeout(() => { if (!res.writableEnded) { res.writeHead(404); res.end("late"); } }, 25000).unref(); return; }
     if (p === "/forbidden") { res.writeHead(403); return res.end("Forbidden"); }
     if (p === "/error") { res.writeHead(500); return res.end("Server error"); }
     if (p === "/php-version") { res.writeHead(200, { "Content-Type": "text/html", "X-Powered-By": "PHP/8.2.15" }); return res.end("<title>PHP</title>ok"); }

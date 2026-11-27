@@ -249,6 +249,12 @@ export function pageIssues(report: AuditReport, page = report.finalUrl || report
     if (cat.id === "h1") {
       for (const c of problems) {
         const empty = /all are empty/.test(c.evidence || "");
+        const multiple = /H1 tags found on the page/.test(c.finding);
+        if (multiple) {
+          add(base({ key: "h1", kind: kindOf([c]), area: "Headings", title: c.finding.replace(/\.$/, ""),
+            what: c.finding, fix: c.recommendation || "", priority: "Medium", tech: techLines(c) }, page));
+          continue;
+        }
         add(base({ key: "h1", kind: kindOf([c]), area: "Headings", title: empty ? "Main heading (H1) is empty" : "Main heading (H1) is missing",
           what: "The page has no main heading. A main heading tells visitors and Google what the page is about.",
           fix: "Add one main heading (H1) at the top of the content that describes the page.", priority: "Medium", tech: techLines(c) }, page));
