@@ -28,10 +28,14 @@ export function redactSecrets(message: string): string {
   return m;
 }
 
-/** Browserless WebSocket endpoint for Playwright's CDP connection; the token is passed as the `token` query parameter. */
+/**
+ * Browserless WebSocket endpoint for Playwright's CDP connection; the token is passed as the `token` query parameter,
+ * `timeout` keeps the session open for the whole audit (Browserless's default session limit is shorter than an audit).
+ */
 export function browserlessEndpoint(): string {
   const u = new URL(config.browserlessUrl);
   u.searchParams.set("token", config.browserlessToken);
+  u.searchParams.set("timeout", String(config.browserlessSessionTimeoutMs));
   return u.toString();
 }
 
@@ -42,7 +46,10 @@ export function browserlessEndpoint(): string {
  */
 async function connectBrowserless(): Promise<Browser> {
   const browser = await chromium.connectOverCDP(browserlessEndpoint(), { timeout: config.browserlessConnectTimeoutMs });
+  const t0 = Date.now();
   console.log(`[audit] Connected to Browserless (${new URL(config.browserlessUrl).host}), Chromium ${browser.version()}`);
+  // shows in the server logs when (and after how long) the remote session ended, e.g. a plan's session limit
+  browser.on("disconnected", () => console.log(`[audit] Browserless session ended after ${Math.round((Date.now() - t0) / 1000)} s`));
   return browser;
 }
 

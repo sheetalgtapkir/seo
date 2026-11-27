@@ -101,14 +101,18 @@ function newJob(url: string, siteJobId?: string): Job {
 
 const progressFn = (job: Job) => (message: string) => { job.progress.push({ at: new Date().toISOString(), message }); };
 
-export function createJob(url: string): Job {
+/**
+ * `keepAlive` receives the promise of the whole audit. On serverless hosts (Vercel) the route passes Next's `after()`
+ * so the function is not frozen after the 202 response while the audit (and its remote browser session) still runs.
+ */
+export function createJob(url: string, opts: { keepAlive?: (task: Promise<unknown>) => void } = {}): Job {
   cleanup();
   const job = newJob(url);
   const progress = progressFn(job);
   if (runningAudits() >= config.maxConcurrentAudits) progress(`Waiting for ${waitingAudits() + 1} audit(s) ahead in the queue…`);
-  acquireAuditSlot().then((release) => {
+  const task = acquireAuditSlot().then((release) => {
     job.state = "running";
-    runAudit(job.url, job.dir, progress)
+    return runAudit(job.url, job.dir, progress)
       .then((r) => { job.report = r; job.state = "done"; })
       .catch((e) => {
         job.state = "error";
@@ -118,6 +122,7 @@ export function createJob(url: string): Job {
       })
       .finally(release);
   });
+  opts.keepAlive?.(task);
   return job;
 }
 

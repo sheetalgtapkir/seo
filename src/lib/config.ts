@@ -16,6 +16,11 @@ export const config = {
   browserlessToken: (process.env.BROWSERLESS_TOKEN || "").trim(),
   browserlessUrl: (process.env.BROWSERLESS_URL || "").trim() || "wss://production-sfo.browserless.io",
   browserlessConnectTimeoutMs: num(process.env.BROWSERLESS_CONNECT_TIMEOUT_SECONDS, 30) * 1000,
+  /**
+   * Longest a Browserless session may live. Browserless ends a session after 60 s unless the `timeout` parameter asks
+   * for more, which closed the browser in the middle of an audit (desktop + 4 screen sizes + load time). Capped by plan.
+   */
+  browserlessSessionTimeoutMs: num(process.env.BROWSERLESS_SESSION_TIMEOUT_SECONDS, 300) * 1000,
   maxConcurrentAudits: num(process.env.MAX_CONCURRENT_AUDITS, 1),
   fetchTimeoutMs: num(process.env.FETCH_TIMEOUT_MS, 20000),
   /**
