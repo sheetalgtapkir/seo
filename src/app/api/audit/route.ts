@@ -16,7 +16,12 @@ export async function POST(req: Request) {
   }
   const v = await validateTargetUrl((body as { url?: unknown })?.url);
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
-  // keep the serverless function alive until the audit (and its Browserless session) has finished
-  const job = createJob(v.url, { keepAlive: (task) => after(task) });
-  return NextResponse.json({ id: job.id, url: job.url }, { status: 202 });
+  try {
+    // keep the serverless function alive until the audit (and its Browserless session) has finished
+    const job = await createJob(v.url, { keepAlive: (task) => after(task) });
+    return NextResponse.json({ id: job.id, url: job.url }, { status: 202 });
+  } catch {
+    // the job could not be saved, so no other server instance could report on it: nothing was started
+    return NextResponse.json({ error: "The audit could not be started. Please try again." }, { status: 503 });
+  }
 }

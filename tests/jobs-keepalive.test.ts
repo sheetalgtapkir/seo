@@ -8,10 +8,14 @@ vi.mock("@/lib/audit/engine", () => ({
 
 import { createJob } from "@/lib/jobs";
 
+// local mode: no Supabase variables, jobs stay in memory
+delete process.env.SUPABASE_URL;
+delete process.env.SUPABASE_SECRET_KEY;
+
 describe("createJob keepAlive (serverless)", () => {
   it("hands over a promise that settles only after the audit has finished", async () => {
     let task: Promise<unknown> | undefined;
-    const job = createJob("https://example.com/", { keepAlive: (t) => { task = t; } });
+    const job = await createJob("https://example.com/", { keepAlive: (t) => { task = t; } });
     expect(task).toBeInstanceOf(Promise);
     let settled = false;
     void task!.then(() => { settled = true; });

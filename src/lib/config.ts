@@ -41,6 +41,12 @@ export const config = {
   allowPrivateNetworkForTesting: process.env.ALLOW_PRIVATE_NETWORK_FOR_TESTING === "true",
   jobTtlMs: num(process.env.JOB_TTL_MINUTES, 120) * 60 * 1000,
   /**
+   * Single Page Audit jobs saved in Supabase: the running instance writes a heartbeat this often; a queued/running job
+   * whose heartbeat is older than AUDIT_STALE_SECONDS (its function was frozen, timed out or crashed) is reported as failed.
+   */
+  auditHeartbeatMs: num(process.env.AUDIT_HEARTBEAT_SECONDS, 10) * 1000,
+  auditStaleMs: num(process.env.AUDIT_STALE_SECONDS, 90) * 1000,
+  /**
    * Full Website Testing limits. Fast Scan pages run SITE_CONCURRENCY at a time per job and do not use the browser audit
    * slots (no browser); Deep Testing pages share MAX_CONCURRENT_AUDITS with Single Page Testing.
    */

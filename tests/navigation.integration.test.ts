@@ -17,12 +17,12 @@ let server: Server;
 let runAudit: typeof import("@/lib/audit/engine").runAudit;
 let renderReport: typeof import("@/lib/report/docx").renderReport;
 let singlePageModel: typeof import("@/lib/report/docx").singlePageModel;
-const BASE = "http://127.0.0.1:4613";
+const BASE = "http://127.0.0.1:4615";
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "qa-nav-"));
 
 beforeAll(async () => {
   const { start } = await import("./fixtures/server.mjs");
-  server = await start(4613);
+  server = await start(4615);
   ({ runAudit } = await import("@/lib/audit/engine"));
   ({ renderReport, singlePageModel } = await import("@/lib/report/docx"));
 }, 60000);

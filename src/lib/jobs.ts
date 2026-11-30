@@ -6,6 +6,8 @@ import { config } from "./config";
 import { runAudit } from "./audit/engine";
 import { runFastAudit, type FastScanContext } from "./audit/fast";
 import type { AuditReport } from "./audit/types";
+import * as store from "./auditStore";
+import { isSupabaseConfigured } from "./supabase/server";
 
 export interface Job {
   id: string;
@@ -17,7 +19,16 @@ export interface Job {
   createdAt: number;
   dir: string;
   siteJobId?: string; // set when the audit is one page of a Full Website Testing job
+  /** Read from Supabase: the audit ran on another server instance, so its screenshots are in Storage, not in `dir`. */
+  remote?: boolean;
 }
+
+const JOB_ID = /^[0-9a-f-]{36}$/;
+/** Screenshot file names the audit engine produces (strict whitelist: no path traversal). */
+export const SCREENSHOT_FILE = /^issue-\d{2,3}-[a-z0-9-]+\.png$/;
+export const AUDIT_FAILED_ERROR = "The audit failed unexpectedly. Please try again.";
+export const SAVE_FAILED_ERROR = "The audit finished, but its results could not be saved. Please try again.";
+export const STALE_JOB_ERROR = "The audit stopped unexpectedly before it finished. Please try again.";
 
 /**
  * Slot pools: a page test holds a slot of its pool while it runs; waiters are served FIFO.
@@ -101,29 +112,224 @@ function newJob(url: string, siteJobId?: string): Job {
 
 const progressFn = (job: Job) => (message: string) => { job.progress.push({ at: new Date().toISOString(), message }); };
 
+const iso = (ms: number) => new Date(ms).toISOString();
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Retries a Supabase call that must succeed (final state, screenshot upload): 3 attempts with a short back-off. */
+async function withRetry<T>(fn: () => Promise<T>, delays = [500, 1500]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= delays.length) throw e;
+      await pause(delays[i]);
+    }
+  }
+}
+
+/**
+ * Supabase writes for one Single Page Audit job running on this instance. Writes are serialised (one at a time, in
+ * order), so a late progress write can never overwrite the final state. A heartbeat (with the latest progress) is
+ * written every AUDIT_HEARTBEAT_SECONDS while the job is queued or running; progress messages are saved within a second.
+ */
+class JobPersistence {
+  private chain: Promise<void> = Promise.resolve();
+  private beat?: ReturnType<typeof setInterval>;
+  private flushTimer?: ReturnType<typeof setTimeout>;
+  private stopped = false;
+  constructor(private readonly job: Job) {}
+
+  private enqueue(patch: () => store.AuditJobPatch): Promise<void> {
+    const p = this.chain.then(() => store.updateJobRow(this.job.id, patch()));
+    this.chain = p.catch(() => {}); // a failed write never blocks the next one
+    return p;
+  }
+
+  private snapshot = () => ({ heartbeat_at: new Date().toISOString(), progress: [...this.job.progress] });
+
+  /** Inserts the row. Must succeed before the job id is handed to the browser, so every instance can find it. */
+  async create() {
+    const j = this.job;
+    await store.insertJobRow({ id: j.id, url: j.url, state: j.state, progress: [...j.progress], created_at: iso(j.createdAt),
+      heartbeat_at: new Date().toISOString(), expires_at: iso(j.createdAt + config.jobTtlMs) });
+    this.beat = setInterval(() => void this.heartbeat(), config.auditHeartbeatMs);
+    this.beat.unref?.();
+  }
+
+  /** Liveness + latest progress. A failed heartbeat is only logged: the next one retries it. */
+  heartbeat(): Promise<void> {
+    if (this.stopped) return Promise.resolve();
+    return this.enqueue(this.snapshot).catch(() => console.error("[audit] heartbeat could not be saved", this.job.id));
+  }
+
+  progressChanged() {
+    if (this.stopped || this.flushTimer) return;
+    this.flushTimer = setTimeout(() => { this.flushTimer = undefined; void this.heartbeat(); }, 1000);
+    this.flushTimer.unref?.();
+  }
+
+  running(): Promise<void> {
+    return this.enqueue(() => ({ state: "running", ...this.snapshot() })).catch(() => console.error("[audit] running state could not be saved", this.job.id));
+  }
+
+  /** Uploads every screenshot the report lists. Throws if any of them is missing on disk or cannot be uploaded. */
+  async uploadScreenshots(report: AuditReport) {
+    for (const s of report.screenshots) {
+      if (!SCREENSHOT_FILE.test(s.file)) throw new Error(`Unexpected screenshot file name: ${s.file}`);
+      const data = await fs.promises.readFile(path.join(this.job.dir, s.file));
+      await withRetry(() => store.uploadScreenshot(this.job.id, s.file, data));
+    }
+  }
+
+  stop() {
+    this.stopped = true;
+    if (this.beat) clearInterval(this.beat);
+    if (this.flushTimer) clearTimeout(this.flushTimer);
+  }
+
+  /** Final state (done or error). Waits for earlier writes, then retries until saved; throws if it never is. */
+  async finish(patch: store.AuditJobPatch) {
+    this.stop();
+    await this.chain;
+    await withRetry(() => store.updateJobRow(this.job.id, { ...patch, ...this.snapshot() }));
+  }
+}
+
+async function failJob(job: Job, persist: JobPersistence | undefined, error: string, detail?: string) {
+  job.state = "error";
+  job.error = error;
+  if (detail) progressFn(job)(`Error: ${detail.slice(0, 200)}`);
+  if (!persist) return;
+  // if this never reaches the database, readers on other instances see the job go stale and report it as failed
+  await persist.finish({ state: "error", error, report: null })
+    .catch(() => console.error("[audit] failed state could not be saved", job.id));
+}
+
 /**
  * `keepAlive` receives the promise of the whole audit. On serverless hosts (Vercel) the route passes Next's `after()`
  * so the function is not frozen after the 202 response while the audit (and its remote browser session) still runs.
+ *
+ * With Supabase configured the job is also saved in public.audit_jobs (state, progress, heartbeat, error, report) and its
+ * screenshots in the private audit-screenshots bucket, so any server instance can serve it. The job is reported done
+ * only after the screenshots and the report were saved. Rejects (with nothing started) if the job row cannot be created.
  */
-export function createJob(url: string, opts: { keepAlive?: (task: Promise<unknown>) => void } = {}): Job {
+export async function createJob(url: string, opts: { keepAlive?: (task: Promise<unknown>) => void } = {}): Promise<Job> {
   cleanup();
   const job = newJob(url);
-  const progress = progressFn(job);
+  const persist = isSupabaseConfigured() ? new JobPersistence(job) : undefined;
+  if (persist) {
+    try {
+      await persist.create();
+    } catch (e) {
+      persist.stop();
+      jobs.delete(job.id);
+      fs.rmSync(job.dir, { recursive: true, force: true });
+      throw e;
+    }
+  }
+  const progress = (m: string) => { progressFn(job)(m); persist?.progressChanged(); };
   if (runningAudits() >= config.maxConcurrentAudits) progress(`Waiting for ${waitingAudits() + 1} audit(s) ahead in the queue…`);
-  const task = acquireAuditSlot().then((release) => {
-    job.state = "running";
-    return runAudit(job.url, job.dir, progress)
-      .then((r) => { job.report = r; job.state = "done"; })
-      .catch((e) => {
-        job.state = "error";
-        job.error = "The audit failed unexpectedly. Please try again.";
-        progress(`Error: ${String((e as Error).message || e).slice(0, 200)}`);
+  const task = acquireAuditSlot().then(async (release) => {
+    try {
+      job.state = "running";
+      await persist?.running();
+      let report: AuditReport;
+      try {
+        report = await runAudit(job.url, job.dir, progress);
+      } catch (e) {
         console.error("[audit] job failed", job.id, e);
-      })
-      .finally(release);
+        return await failJob(job, persist, AUDIT_FAILED_ERROR, String((e as Error).message || e));
+      }
+      if (persist) {
+        try {
+          await persist.uploadScreenshots(report);
+          await persist.finish({ state: "done", report, error: null });
+        } catch (e) {
+          console.error("[audit] results could not be saved", job.id, (e as Error).message);
+          return await failJob(job, persist, SAVE_FAILED_ERROR);
+        }
+      }
+      job.report = report;
+      job.state = "done";
+    } finally {
+      persist?.stop();
+      release();
+    }
   });
-  opts.keepAlive?.(task);
+  // expired jobs (rows + screenshots) are removed in the background; a failure never affects the new audit
+  const housekeeping = persist ? store.purgeExpiredJobs().catch(() => console.error("[audit] expired job cleanup failed")) : undefined;
+  opts.keepAlive?.(housekeeping ? Promise.all([task, housekeeping]) : task);
   return job;
+}
+
+const usesStore = (job: Job) => !job.siteJobId && isSupabaseConfigured();
+
+function rowToJob(row: store.AuditJobRow): Job {
+  return {
+    id: row.id, url: row.url, state: row.state,
+    progress: Array.isArray(row.progress) ? row.progress : [],
+    report: row.report ?? undefined, error: row.error ?? undefined,
+    createdAt: Date.parse(row.created_at), dir: path.join(JOB_ROOT, row.id), remote: true,
+  };
+}
+
+/**
+ * A Single Page Audit job for the /api/audit/[id] routes: from this instance's memory (also Deep Testing pages of a
+ * website job), otherwise from Supabase when configured. Expired jobs are not returned. A queued/running job whose
+ * heartbeat stopped is returned (and saved) as failed. Throws AuditStoreError when the database cannot be read.
+ */
+export async function getAuditJob(id: string): Promise<Job | undefined> {
+  if (!JOB_ID.test(id)) return undefined;
+  const local = jobs.get(id);
+  if (local || !isSupabaseConfigured()) return local;
+  const row = await store.fetchJobRow(id);
+  if (!row || !(Date.parse(row.expires_at) > Date.now())) return undefined;
+  const job = rowToJob(row);
+  if (job.state === "queued" || job.state === "running") {
+    const staleBefore = Date.now() - config.auditStaleMs;
+    if (!(Date.parse(row.heartbeat_at || row.created_at) > staleBefore)) {
+      job.state = "error";
+      job.error = STALE_JOB_ERROR;
+      await store.markJobStale(id, iso(staleBefore), STALE_JOB_ERROR).catch(() => {}); // logged by the store; the reply is the same
+    }
+  }
+  return job;
+}
+
+/** A screenshot of the job: from its local folder, else (Single Page Audit with Supabase) from private Storage. null if absent. */
+export async function readJobScreenshot(job: Job, file: string): Promise<Buffer | null> {
+  if (!SCREENSHOT_FILE.test(file)) return null;
+  if (!job.remote) {
+    try {
+      return await fs.promises.readFile(path.join(job.dir, file));
+    } catch {
+      // not on this instance's disk: fall through to Storage
+    }
+  }
+  return usesStore(job) ? store.downloadScreenshot(job.id, file) : null;
+}
+
+/**
+ * Runs `fn` with a folder holding the job's screenshots. That is the job folder when they are on this instance's disk;
+ * otherwise they are downloaded from private Storage into a new temporary folder, which is always deleted afterwards.
+ * A screenshot missing from Storage is skipped (the Word report leaves out missing images); a Storage error throws.
+ */
+export async function withJobScreenshots<T>(job: Job, fn: (dir: string) => Promise<T>): Promise<T> {
+  const files = (job.report?.screenshots || []).map((s) => s.file).filter((f) => SCREENSHOT_FILE.test(f));
+  const local = !job.remote && files.every((f) => fs.existsSync(path.join(job.dir, f)));
+  if (local || !files.length || !usesStore(job)) return fn(job.dir);
+  const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), "ai-website-qa-shots-"));
+  try {
+    for (let i = 0; i < files.length; i += 4) {
+      await Promise.all(files.slice(i, i + 4).map(async (f) => {
+        const data = await store.downloadScreenshot(job.id, f);
+        if (data) await fs.promises.writeFile(path.join(tmp, f), data);
+      }));
+    }
+    return await fn(tmp);
+  } finally {
+    await fs.promises.rm(tmp, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 /**

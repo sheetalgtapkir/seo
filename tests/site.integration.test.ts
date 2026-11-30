@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import JSZip from "jszip";
 import type { Server } from "node:http";
 
 process.env.ALLOW_PRIVATE_NETWORK_FOR_TESTING = "true";
@@ -39,10 +39,11 @@ beforeAll(async () => {
 }, 60000);
 afterAll(() => server?.close());
 
-const xmlOf = (buf: Buffer) => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "qa-site-")), "r.docx");
-  fs.writeFileSync(file, buf);
-  return execFileSync("unzip", ["-p", file, "word/document.xml"], { maxBuffer: 64 * 1024 * 1024 }).toString();
+/** Read word/document.xml from a DOCX in memory (cross-platform; no external `unzip`). */
+const xmlOf = async (buf: Buffer | Uint8Array) => {
+  const entry = (await JSZip.loadAsync(buf)).file("word/document.xml");
+  if (!entry) throw new Error("word/document.xml missing from DOCX");
+  return entry.async("string");
 };
 
 /** The simple report shows every engine FAIL / WARNING (in some row) and never shows PASS where the engine did not test. */
@@ -101,7 +102,7 @@ describe("Full Website Testing (real engine)", () => {
     // individual page report download (real Word file of one page only)
     const one = await downloads.buildDownload(job, { pages: "1", format: "docx" });
     if (!one.ok) throw new Error(one.error);
-    const oneXml = xmlOf(one.body);
+    const oneXml = await xmlOf(one.body);
     for (const h of [`${BASE}/bad.html`, "Page Test Report", "quick scan", "Confirmed issues", "How to fix", "Not tested on this page"]) expect(oneXml, h).toContain(h);
     expect(oneXml).not.toContain("PASS");
     expect(oneXml).not.toContain(`${BASE}/good.html</w:t>`);
@@ -148,7 +149,7 @@ describe("Full Website Testing (real engine)", () => {
     expect(docRes.status).toBe(200);
     const buf = Buffer.from(await docRes.arrayBuffer());
     expect(buf.subarray(0, 2).toString()).toBe("PK");
-    const xml = xmlOf(buf);
+    const xml = await xmlOf(buf);
     // the short client report: website summary and the confirmed issues merged across pages (the 404 page is one of them)
     for (const h of ["Website Test Report", "Full Website", "full browser test of 2 selected page(s)", "Pages tested", "Confirmed issues", "Issues to fix, in order of priority", "Page cannot be opened (error 404)", `${BASE}/missing-page/`]) expect(xml, h).toContain(h);
     for (const gone of ["PASS", "Testing Limitations", "Scoring methodology", "URL Discovery", "Excluded URLs", "Discovery warnings", "Open Graph", "Page-by-Page Results"]) expect(xml, gone).not.toContain(gone);
@@ -161,7 +162,7 @@ describe("Full Website Testing (real engine)", () => {
     // …and one saved before Technical Checks were removed never shows them again
     old.categories.push({ id: "technical", name: "Technical Checks", status: "FAIL", summary: "1 failed.", checks: [{ id: "t1", name: "Broken internal links", status: "FAIL", severity: "High", finding: "8 of 9 internal link(s) are broken.", basis: "network", recommendation: "Fix or remove the broken links." }] });
     old.recommendations.push({ group: "B. High-priority improvements", priority: "High", category: "Technical Checks", finding: "Broken internal links: 8 of 9", why: "", action: "Fix or remove the broken links.", benefit: "" });
-    const oldXml = xmlOf(await docx.buildDocx(old, deepAudit.dir));
+    const oldXml = await xmlOf(await docx.buildDocx(old, deepAudit.dir));
     expect(oldXml).not.toContain("Technical Checks");
     expect(oldXml).not.toContain("Fix or remove the broken links");
     expect(oldXml).not.toContain("PHP version");

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import JSZip from "jszip";
 import type { Server } from "node:http";
 
 process.env.ALLOW_PRIVATE_NETWORK_FOR_TESTING = "true";
@@ -202,10 +202,12 @@ describe("audit engine", () => {
     const dir = tmp();
     const r = await runAudit(`${BASE}/bad.html`, dir, () => {});
     const buf = await buildDocx(r, dir);
-    const file = path.join(dir, "r.docx");
-    fs.writeFileSync(file, buf);
     expect(buf.subarray(0, 2).toString()).toBe("PK");
-    const xml = execFileSync("unzip", ["-p", file, "word/document.xml"], { maxBuffer: 64 * 1024 * 1024 }).toString();
+    // read the DOCX in memory (cross-platform; no external `unzip`)
+    const zip = await JSZip.loadAsync(buf);
+    const entry = zip.file("word/document.xml");
+    expect(entry, "word/document.xml").toBeTruthy();
+    const xml = await entry!.async("string");
     expect(xml).toContain(`${BASE}/bad.html`);
     // the short client report: a summary page, the confirmed issues in order, then one card per issue with evidence
     for (const h of ["Website Test Report", "Testing date", "Single Page", "Overall score", "Confirmed issues", "High priority", "Issues to fix, in order of priority", "Issue details", "What is wrong", "How to fix", "An image is missing a description", "team.jpg"]) {
@@ -215,6 +217,6 @@ describe("audit engine", () => {
     for (const gone of ["PASS", "No issue found", "Executive Summary", "Improvement Recommendations", "Technical Checks", "Lighthouse", "Testing Limitations", "Scoring methodology", "data:image", "inline data URI"]) expect(xml, gone).not.toContain(gone);
     const { renderReport, singlePageModel, MAX_PAGES } = await import("@/lib/report/docx");
     expect((await renderReport(singlePageModel(r, dir))).pages).toBeLessThanOrEqual(MAX_PAGES);
-    expect(execFileSync("unzip", ["-l", file]).toString()).toMatch(/word\/media\/.*\.png/);
+    expect(Object.keys(zip.files).some((n) => /^word\/media\/.*\.png$/.test(n)), "word/media/*.png").toBe(true);
   }, 300000);
 });

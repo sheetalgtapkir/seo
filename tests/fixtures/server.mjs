@@ -60,6 +60,13 @@ ${ms("third") ? `<script async src="/slow/script.js?ms=${ms("third")}&third=1"><
     res.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream", "Cache-Control": "no-cache" });
     fs.createReadStream(f).pipe(res);
   });
-  return new Promise((r) => server.listen(port, "127.0.0.1", () => r(server)));
+  // reject (instead of hanging) if the port cannot be bound, e.g. EADDRINUSE
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", () => {
+      server.off("error", reject);
+      resolve(server);
+    });
+  });
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) start(Number(process.argv[2]) || 4599).then(() => console.log("fixture server on", process.argv[2] || 4599));

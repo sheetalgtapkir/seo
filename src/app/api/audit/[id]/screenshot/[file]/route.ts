@@ -1,17 +1,21 @@
-import fs from "node:fs";
-import path from "node:path";
-import { getJob } from "@/lib/jobs";
+import { getAuditJob, readJobScreenshot, SCREENSHOT_FILE, type Job } from "@/lib/jobs";
 
 export const runtime = "nodejs";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string; file: string }> }) {
   const { id, file } = await params;
-  const job = getJob(id);
   // strict file-name whitelist: no path traversal, only screenshots this job produced
-  if (!job || !/^issue-\d{2,3}-[a-z0-9-]+\.png$/.test(file) || !job.report?.screenshots.some((s) => s.file === file)) {
-    return new Response("Not found", { status: 404 });
+  if (!SCREENSHOT_FILE.test(file)) return new Response("Not found", { status: 404 });
+  let job: Job | undefined;
+  let data: Buffer | null = null;
+  try {
+    job = await getAuditJob(id);
+    if (!job || !job.report?.screenshots.some((s) => s.file === file)) return new Response("Not found", { status: 404 });
+    // served through this server: from the job folder, or fetched from the private Storage bucket (never a public URL)
+    data = await readJobScreenshot(job, file);
+  } catch {
+    return new Response("Screenshot temporarily unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
   }
-  const p = path.join(job.dir, file);
-  if (!fs.existsSync(p)) return new Response("Not found", { status: 404 });
-  return new Response(fs.readFileSync(p), { headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=3600" } });
+  if (!data) return new Response("Not found", { status: 404 });
+  return new Response(new Uint8Array(data), { headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=3600" } });
 }
