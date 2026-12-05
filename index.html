@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora | Creative Digital Agency & Web Development</title>
+<meta name="description" content="Nexora is a creative digital agency helping modern businesses transform ideas into scalable web products, digital marketing strategies, and brand experiences.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.nexora.example/">
+
+<!-- Open Graph / Social Sharing -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nexora | Creative Digital Agency & Web Development">
+<meta property="og:description" content="We help businesses transform ideas into digital products through technology, strategy, and creative thinking.">
+<meta property="og:url" content="https://www.nexora.example/">
+<meta property="og:image" content="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=80">
+
+<!-- Structured Data (Schema.org) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Nexora",
+  "url": "https://www.nexora.example/",
+  "description": "Creative digital agency specializing in web development, digital marketing, and business consulting.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "New York",
+    "addressCountry": "US"
+  },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+1-234-567-890",
+    "contactType": "customer service",
+    "email": "info@nexora.example"
+  }
+}
+</script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,Helvetica,sans-serif;background:#0b1020;color:#fff;line-height:1.6;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{transition:.25s ease}
+.container{width:min(1180px,88%);margin:auto}
+
+header{background:#111a30;border-bottom:1px solid rgba(255,255,255,.08);padding:20px 0}
+.header-inner{display:flex;justify-content:space-between;align-items:center;gap:25px}
+.logo{font-size:28px;font-weight:800;letter-spacing:1px;color:#8daaff;text-decoration:none}
+nav{display:flex;align-items:center;gap:30px}
+nav a{color:#e8edfa;text-decoration:none;font-size:15px}
+nav a:hover{color:#8daaff}
+.nav-btn{background:#7c9cff;color:#081020;padding:11px 20px;border-radius:5px;font-weight:700}
+
+.hero{padding:85px 0 75px;background:linear-gradient(120deg,#17294d,#111a30)}
+.hero-content{max-width:850px}
+.eyebrow{display:inline-block;color:#9eb5ff;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px}
+.hero h1{font-size:clamp(38px,5.2vw,64px);line-height:1.12;letter-spacing:-1.5px;margin-bottom:22px}
+.hero p{max-width:680px;color:#c3cce0;font-size:18px}
+.btn{display:inline-block;margin-top:28px;padding:14px 28px;background:#7c9cff;color:#081020;text-decoration:none;font-weight:700;border-radius:5px}
+.btn:hover{background:#fff;transform:translateY(-2px)}
+.hero-image{width:100%;height:430px;object-fit:cover;border-radius:12px;margin-top:48px}
+
+section{padding:78px 0}
+.section-heading{margin-bottom:36px}
+.section-title{font-size:clamp(28px,3vw,38px);line-height:1.2;margin-bottom:14px}
+.section-description{max-width:680px;color:#b9c4d9}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px}
+.card{min-width:0;background:#151f35;border:1px solid rgba(255,255,255,.06);border-radius:10px;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:#526da9}
+.card img{width:100%;height:230px;object-fit:cover}
+.card-content{padding:22px}
+.card h3{font-size:21px;color:#9bb2ff;margin-bottom:10px}
+.card p{color:#c3cce0;font-size:15px;margin-bottom:14px}
+.card a{color:#9bb2ff;text-decoration:none;font-weight:700}
+.card a:hover{color:#fff}
+
+.services{background:#10182b}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px}
+.service-box{padding:30px;background:#151f35;border-radius:10px;border:1px solid rgba(255,255,255,.06)}
+.service-icon{width:45px;height:45px;border-radius:8px;background:#263b68;color:#a9bcff;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}
+.service-box h3{font-size:20px;color:#9bb2ff;margin-bottom:10px}
+.service-box p{color:#c3cce0;font-size:15px}
+
+.process-list{max-width:850px}
+.process-item{padding:22px 25px;margin-bottom:18px;border-left:3px solid #7c9cff;background:#151f35;border-radius:0 8px 8px 0}
+.process-item h3{font-size:20px;color:#9bb2ff;margin-bottom:7px}
+.process-item p{color:#c3cce0}
+.process-note{margin-top:22px;color:#c3cce0}
+
+.portfolio{background:#10182b}
+
+.contact{background:linear-gradient(120deg,#17294d,#111a30)}
+.contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:start}
+.contact-copy p{color:#c3cce0;max-width:450px;margin-top:15px}
+.contact-info{margin-top:30px;color:#d7e0f4}
+.contact-info p{margin:10px 0}
+.contact-info a{color:#d7e0f4;text-decoration:none}
+.contact-info a:hover{color:#8daaff}
+.contact-form{background:#151f35;padding:30px;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+input,textarea{display:block;width:100%;padding:15px;margin:12px 0;border:1px solid #384764;border-radius:5px;background:#0b1020;color:#fff;font-size:15px;font-family:Arial,sans-serif;outline:none}
+input:focus,textarea:focus{border-color:#8daaff}
+textarea{min-height:135px;resize:vertical}
+button{padding:14px 27px;background:#7c9cff;color:#081020;border:0;border-radius:5px;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{background:#fff}
+
+footer{padding:45px 0;background:#080d19}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap}
+footer .footer-brand{color:#8daaff;font-size:26px;font-weight:700}
+footer p{color:#b9c4d9;margin-top:6px}
+.footer-links{display:flex;gap:22px;flex-wrap:wrap}
+footer a{color:#9bb2ff;text-decoration:none;font-size:14px}
+footer a:hover{color:#fff}
+
+@media(max-width:900px){
+.container{width:90%}
+.cards,.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero-image{height:350px}
+.contact-layout{gap:30px}
+nav{gap:17px}
+}
+@media(max-width:650px){
+header{padding:17px 0}
+.header-inner{flex-direction:column;gap:15px}
+nav{width:100%;justify-content:center;gap:17px;flex-wrap:wrap}
+nav a{font-size:13px}
+.nav-btn{padding:8px 13px}
+.logo{font-size:24px}
+.hero{padding:55px 0}
+.hero h1{font-size:37px}
+.hero p{font-size:16px}
+.hero-image{height:240px;margin-top:30px}
+section{padding:55px 0}
+.cards,.service-grid{grid-template-columns:1fr}
+.card img{height:220px}
+.contact-layout{grid-template-columns:1fr;gap:30px}
+.contact-form{padding:22px}
+.footer-inner{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:380px){
+.container{width:92%}
+.hero h1{font-size:32px}
+nav{gap:12px}
+.hero-image{height:200px}
+}
+</style>
+</head>
+
+<body>
+
+<header id="home">
+<div class="container header-inner">
+<a href="#home" class="logo">NEXORA.</a>
+<nav aria-label="Primary Navigation">
+<a href="#home">Home</a>
+<a href="#expertise">About</a>
+<a href="#services">Services</a>
+<a href="#portfolio">Portfolio</a>
+<a href="#contact" class="nav-btn">Contact Us</a>
+</nav>
+</div>
+</header>
+
+<main>
+
+<section class="hero">
+<div class="container">
+<div class="hero-content">
+<span class="eyebrow">Creative Digital Agency</span>
+<h1>We Build Digital Experiences for Modern Businesses</h1>
+<p>We help businesses transform ideas into digital products through technology, strategy, and creative thinking.</p>
+<a href="#contact" class="btn">Get Started</a>
+</div>
+
+<img class="hero-image"
+src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=80"
+alt="Modern creative office workspace at Nexora"
+width="1200" height="430"
+fetchpriority="high">
+</div>
+</section>
+
+<section id="expertise">
+<div class="container">
+<div class="section-heading">
+<span class="eyebrow">What We Do</span>
+<h2 class="section-title">Our Expertise</h2>
+<p class="section-description">We combine creativity, technology, and strategy to deliver meaningful digital solutions for modern businesses.</p>
+</div>
+
+<div class="cards">
+
+<article class="card">
+<img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80" alt="Web developer coding a responsive application on a laptop" width="800" height="533" loading="lazy">
+<div class="card-content">
+<h3>Web Development</h3>
+<p>Custom digital experiences built for modern businesses.</p>
+<a href="#services">Explore Web Development Services →</a>
+</div>
+</article>
+
+<article class="card">
+<img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80" alt="Digital marketing performance metrics displayed on a screen" width="800" height="533" loading="lazy">
+<div class="card-content">
+<h3>Digital Marketing</h3>
+<p>Grow your brand with data-driven marketing strategies.</p>
+<a href="#services">Explore Digital Marketing Services →</a>
+</div>
+</article>
+
+<article class="card">
+<img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&q=80" alt="Business consulting and strategy meeting" width="800" height="533" loading="lazy">
+<div class="card-content">
+<h3>Business Consulting</h3>
+<p>Build a stronger foundation for your business.</p>
+<a href="#services">Explore Business Consulting Services →</a>
+</div>
+</article>
+
+</div>
+</div>
+</section>
+
+<section class="services" id="services">
+<div class="container">
+<div class="section-heading">
+<span class="eyebrow">Why Nexora</span>
+<h2 class="section-title">Why Choose Nexora?</h2>
+<p class="section-description">We bring the right people, ideas, and technology together to create meaningful results.</p>
+</div>
+
+<div class="service-grid">
+<div class="service-box">
+<div class="service-icon" aria-hidden="true">✦</div>
+<h3>Innovative Solutions</h3>
+<p>We create solutions that help brands grow and succeed in a competitive digital world.</p>
+</div>
+
+<div class="service-box">
+<div class="service-icon" aria-hidden="true">◇</div>
+<h3>Creative Thinking</h3>
+<p>Our creative team transforms ideas into engaging digital experiences.</p>
+</div>
+
+<div class="service-box">
+<div class="service-icon" aria-hidden="true">✓</div>
+<h3>Reliable Support</h3>
+<p>We provide ongoing support for your digital growth and business goals.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="process">
+<div class="container">
+<div class="section-heading">
+<span class="eyebrow">How We Work</span>
+<h2 class="section-title">Our Process</h2>
+<p class="section-description">A simple and effective approach to delivering successful digital projects.</p>
+</div>
+
+<div class="process-list">
+<div class="process-item">
+<h3>01. Research and Planning</h3>
+<p>Understanding your business, audience, and project requirements.</p>
+</div>
+
+<div class="process-item">
+<h3>02. Design and Development</h3>
+<p>Creating modern and scalable digital solutions for your business.</p>
+</div>
+
+<div class="process-item">
+<h3>03. Launch and Support</h3>
+<p>Delivering projects and supporting future growth.</p>
+</div>
+</div>
+
+<p class="process-note">We provide innovative digital solutions for growing businesses.</p>
+</div>
+</section>
+
+<section class="portfolio" id="portfolio">
+<div class="container">
+<div class="section-heading">
+<span class="eyebrow">Our Portfolio</span>
+<h2 class="section-title">Creative Projects</h2>
+<p class="section-description">Explore some of the digital experiences we create for ambitious businesses.</p>
+</div>
+
+<div class="cards">
+
+<article class="card">
+<img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80" alt="Website analytics dashboard interface" width="800" height="533" loading="lazy">
+<div class="card-content">
+<h3>Digital Business Platform</h3>
+<p>A modern platform built for business growth.</p>
+</div>
+</article>
+
+<article class="card">
+<img src="https://images.unsplash.com/photo-1522542550221-31fd19575a2d?w=800&q=80" alt="Creative brand website wireframe and UI design" width="800" height="533" loading="lazy">
+<div class="card-content">
+<h3>Creative Brand Website</h3>
+<p>A visually engaging brand experience.</p>
+</div>
+</article>
+
+<article class="card">
+<img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80" alt="Team collaborating on a digital management project" width="800" height="533" loading="lazy">
+<div class="card-content">
+<h3>Business Management</h3>
+<p>Digital solutions for modern teams.</p>
+</div>
+</article>
+
+</div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="container contact-layout">
+
+<div class="contact-copy">
+<span class="eyebrow">Get In Touch</span>
+<h2 class="section-title">Let's Work Together</h2>
+<p>Have a project in mind? Tell us about your goals and let's create something meaningful.</p>
+
+<div class="contact-info">
+<p>✉ <a href="mailto:info@nexora.example">info@nexora.example</a></p>
+<p>☎ <a href="tel:+1234567890">+1 234 567 890</a></p>
+<p>⌖ New York, United States</p>
+</div>
+</div>
+
+<form class="contact-form" action="#contact" method="POST">
+<label for="contact-name" class="sr-only">Your Name</label>
+<input type="text" id="contact-name" name="name" placeholder="Your Name" autocomplete="name" required>
+
+<label for="contact-email" class="sr-only">Your Email</label>
+<input type="email" id="contact-email" name="email" placeholder="Your Email" autocomplete="email" required>
+
+<label for="contact-phone" class="sr-only">Phone Number</label>
+<input type="tel" id="contact-phone" name="phone" placeholder="Phone Number" autocomplete="tel">
+
+<label for="contact-message" class="sr-only">Your Message</label>
+<textarea id="contact-message" name="message" placeholder="Your Message" required></textarea>
+
+<button type="submit">Send Message</button>
+</form>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+<div class="container footer-inner">
+<div>
+<p class="footer-brand">NEXORA.</p>
+<p>Building better digital experiences for tomorrow.</p>
+</div>
+<nav class="footer-links" aria-label="Footer Navigation">
+<a href="#home">Back to Top</a>
+<a href="#expertise">Expertise</a>
+<a href="#portfolio">Portfolio</a>
+<a href="#contact">Contact</a>
+</nav>
+</div>
+</footer>
+
+<script>
+document.querySelector(".contact-form").addEventListener("submit",function(e){
+e.preventDefault();
+});
+</script>
+
+</body>
+</html>
