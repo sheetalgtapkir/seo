@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>t</title>
-<meta name="description" content="t">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="http://sheetalgtapkir.github.io/seo/main.html">
+<title>Nexora Agency</title>
+<meta name="description" content="Creative digital agency in New York.">
+<!-- WARNING: Indexability (noindex hides the page from Google) -->
+<meta name="robots" content="noindex, follow">
+<!-- WARNING: Canonical points to a different page than the one tested -->
+<link rel="canonical" href="https://sheetalgtapkir.github.io/seo/main.html">
 
 <!-- Open Graph / Social Sharing -->
 <meta property="og:type" content="website">
@@ -15,27 +17,11 @@
 <meta property="og:url" content="https://sheetalgtapkir.github.io/seo/">
 <meta property="og:image" content="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=80">
 
-<!-- Structured Data (Schema.org) -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Nexora",
-  "url": "https://sheetalgtapkir.github.io/seo/",
-  "description": "Creative digital agency specializing in web development, digital marketing, and business consulting.",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "New York",
-    "addressCountry": "US"
-  },
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "telephone": "+1-234-567-890",
-    "contactType": "customer service",
-    "email": "info@nexora.example"
-  }
-}
-</script>
+<!-- WARNING: no structured data (JSON-LD / microdata / RDFa) on purpose -->
+
+<!-- WARNING: Page Speed. Holds the page about 3.4 sec so the load time lands between 3 and 5 sec.
+     Raise or lower 3400 if your test server measures a PASS (under 3 sec) or FAIL (over 5 sec). -->
+<script>(function(){var end=Date.now()+3400;while(Date.now()<end){}})();</script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -105,6 +91,10 @@ input:focus,textarea:focus{border-color:#8daaff}
 textarea{min-height:135px;resize:vertical}
 button{padding:14px 27px;background:#7c9cff;color:#081020;border:0;border-radius:5px;font-weight:700;font-size:15px;cursor:pointer}
 button:hover{background:#fff}
+.contact-form button{display:block;margin:12px auto 0}
+/* WARNING: Image size consistency (one portfolio image is shorter than the others) */
+.card img.img-short{height:150px}
+.footer-legal{font-size:13px}
 
 footer{padding:45px 0;background:#080d19}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap}
@@ -115,6 +105,8 @@ footer a{color:#9bb2ff;text-decoration:none;font-size:14px}
 footer a:hover{color:#fff}
 
 @media(max-width:900px){
+/* WARNING: Text readability (text under 12px on mobile and tablet) */
+.footer-legal{font-size:11px}
 .container{width:90%}
 .cards,.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hero-image{height:350px}
@@ -135,6 +127,7 @@ nav a{font-size:13px}
 section{padding:55px 0}
 .cards,.service-grid{grid-template-columns:1fr}
 .card img{height:220px}
+.card img.img-short{height:150px}
 .contact-layout{grid-template-columns:1fr;gap:30px}
 .contact-form{padding:22px}
 .footer-inner{flex-direction:column;align-items:flex-start}
@@ -169,7 +162,7 @@ nav{gap:12px}
 <div class="container">
 <div class="hero-content">
 <span class="eyebrow">Creative Digital Agency</span>
-<h2>We Build Digital Experiences for Modern Businesses</h2>
+<h1>We Build Digital Experiences, Websites and Marketing Campaigns for Modern Growing Businesses</h1>
 <p>We help businesses transform ideas into digital products through technology, strategy, and creative thinking.</p>
 <a href="#contact" class="btn">Get Started</a>
 </div>
@@ -286,8 +279,8 @@ fetchpriority="high">
 <div class="container">
 <div class="section-heading">
 <span class="eyebrow">Our Portfolio</span>
-<h1>Creative Projects</h1>
-<p class="section-description">Organiz some of the digital experiences we create for ambitious businesses.</p>
+<h2 class="section-title">Creative Projects</h2>
+<p class="section-description">Explore some of the digital experiences we create for ambitious businesses.</p>
 </div>
 <div class="cards">
 
@@ -300,7 +293,7 @@ fetchpriority="high">
 </article>
 
 <article class="card">
-<img src="https://images.unsplash.com/photo-1522542550221-31fd19575a2d?w=800&q=80" width="800" height="533" loading="lazy">
+<img class="img-short" src="https://images.unsplash.com/photo-1522542550221-31fd19575a2d?w=800&q=80" alt="" width="800" height="533" loading="lazy">
 <div class="card-content">
 <h3>Creative Brand Website</h3>
 <p>A visually engaging brand experience.</p>
@@ -360,6 +353,7 @@ fetchpriority="high">
 <div>
 <p class="footer-brand">NEXORA.</p>
 <p>Building better digital experiences for tomorrow.</p>
+<p class="footer-legal">© 2026 Nexora. All rights reserved.</p>
 </div>
 <nav class="footer-links" aria-label="Footer Navigation">
 <a href="#home">Back to Top</a>
